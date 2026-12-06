@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D City FF Prototype</title>
+  <title>3D City FF - High Graphics</title>
   <script src="https://cesium.com/downloads/cesiumjs/releases/1.119/Build/Cesium/Cesium.js"></script>
   <link href="https://cesium.com/downloads/cesiumjs/releases/1.119/Build/Cesium/Widgets/widgets.css" rel="stylesheet" />
   <style>
@@ -13,28 +13,29 @@
     }
     #crosshair {
       position: fixed; top: 44%; left: 50%;
-      width: 22px; height: 22px; transform: translate(-50%, -50%);
+      width: 24px; height: 24px; transform: translate(-50%, -50%);
       pointer-events: none; z-index: 10;
     }
     #crosshair::before, #crosshair::after {
-      content: ""; position: absolute; background: #00ffcc;
+      content: ""; position: absolute; background: #00ffcc; box-shadow: 0 0 6px #00ffcc;
     }
-    #crosshair::before { top: 10px; left: 0; width: 22px; height: 2px; }
-    #crosshair::after { top: 0; left: 10px; width: 2px; height: 22px; }
+    #crosshair::before { top: 11px; left: 0; width: 24px; height: 2px; }
+    #crosshair::after { top: 0; left: 11px; width: 2px; height: 24px; }
 
     #hud {
       position: fixed; top: 15px; left: 15px; z-index: 10;
-      background: rgba(0, 0, 0, 0.75); color: #fff;
-      padding: 10px 15px; border-radius: 8px; font-size: 13px; line-height: 1.5;
+      background: rgba(10, 15, 25, 0.78); color: #fff;
+      padding: 12px 16px; border-radius: 10px; font-size: 13px; line-height: 1.5;
+      border: 1px solid rgba(0, 255, 204, 0.3);
     }
     #controls {
       position: fixed; bottom: 20px; left: 20px; z-index: 10;
-      display: grid; grid-template-columns: repeat(3, 52px); gap: 6px;
+      display: grid; grid-template-columns: repeat(3, 54px); gap: 6px;
     }
     .btn {
-      width: 52px; height: 52px; background: rgba(0, 0, 0, 0.6);
-      color: white; border: 2px solid rgba(255, 255, 255, 0.5);
-      border-radius: 10px; font-size: 18px; font-weight: bold;
+      width: 54px; height: 54px; background: rgba(15, 20, 30, 0.65);
+      color: white; border: 2px solid rgba(255, 255, 255, 0.45);
+      border-radius: 12px; font-size: 18px; font-weight: bold;
       cursor: pointer; touch-action: manipulation;
     }
     .btn:active { background: #00ffcc; color: #000; }
@@ -43,9 +44,10 @@
       display: flex; flex-direction: column; gap: 12px; align-items: center;
     }
     #fireBtn {
-      width: 80px; height: 80px; border-radius: 50%;
-      background: rgba(255, 45, 45, 0.9); color: white;
-      border: 3px solid #fff; font-weight: bold; font-size: 16px; cursor: pointer;
+      width: 82px; height: 82px; border-radius: 50%;
+      background: radial-gradient(circle, #ff4d4d, #b30000); color: white;
+      border: 3px solid #fff; font-weight: bold; font-size: 16px;
+      box-shadow: 0 0 15px rgba(255, 50, 50, 0.7); cursor: pointer;
     }
     .subBtn {
       padding: 8px 14px; border-radius: 20px; background: rgba(0, 150, 255, 0.85);
@@ -57,8 +59,8 @@
   <div id="cesiumContainer"></div>
   <div id="crosshair"></div>
   <div id="hud">
-    <b>FF 3D City Mode</b> • Kills: <span id="kills">0</span><br>
-    <b>Hold WASD:</b> Run • <b>Drag Screen:</b> Turn • <b>FIRE:</b> Shoot
+    <b>FF 3D City (HD Mode)</b> • Kills: <span id="kills">0</span><br>
+    <b>Hold WASD:</b> Run • <b>Drag Screen:</b> Aim • <b>FIRE:</b> Shoot
   </div>
 
   <div id="controls">
@@ -69,13 +71,13 @@
   </div>
 
   <div id="rightBtns">
-    <button class="subBtn" onclick="landOnStreet()">LAND ON STREET</button>
+    <button class="subBtn" onclick="landOnStreet()">SNAP TO GROUND</button>
     <button id="fireBtn" onclick="shoot()">FIRE</button>
   </div>
 
   <script>
     // =========================================================================
-    // 🚨👇👉 🔑 PASTE YOUR SAME CESIUM ION TOKEN HERE 🔑 👈👇🚨
+    // 🚨👇👉 🔑 PASTE YOUR CESIUM ION TOKEN HERE 🔑 👈👇🚨
     Cesium.Ion.defaultAccessToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IlBkY0lBbHdJWjM5ZjBOOWQiLCJqdGkiOiI5OWE5MjFiMi02ZWE4LTQ4ZGItOTE5YS0yMWNiNTk3NTkwYzQiLCJpZCI6NTYzNDU1LCJpc3MiOiJodHRwczovL2FwaS5jZXNpdW0uY29tIiwiYXVkIjoidW5kZWZpbmVkX2RlZmF1bHQiLCJpYXQiOjE3OTY1MzcwMzZ9.4mpAcHZ2L0qSoeGuk7pjI197ODJqlflFIA0-SvI6_6A";
     // =========================================================================
 
@@ -87,67 +89,91 @@
       geocoder: false,
       homeButton: false,
       sceneModePicker: false,
-      navigationHelpButton: false
+      navigationHelpButton: false,
+      shadows: true,
+      shouldAnimate: true // Enables 3D character running animation
     });
 
-    // Disable default map drag so we can use mouse drag for FF-style camera turning
-    viewer.scene.screenSpaceCameraController.enableRotate = false;
-    viewer.scene.screenSpaceCameraController.enableTranslate = false;
-    viewer.scene.screenSpaceCameraController.enableZoom = false;
-    viewer.scene.screenSpaceCameraController.enableTilt = false;
+    // --- GRAPHICS ENHANCEMENTS ---
+    viewer.resolutionScale = window.devicePixelRatio || 1.0; // Crisp Retina/HD rendering
+    viewer.scene.postProcessStages.fxaa.enabled = true;      // Smooth jagged edges
+    viewer.scene.skyAtmosphere = new Cesium.SkyAtmosphere(); // Realistic blue sky glow
+    viewer.scene.fog.enabled = true;
+    viewer.scene.fog.density = 0.0004;
 
-    let tileset;
+    // Set Golden-Hour Afternoon Sunlight for Dramatic Shadows
+    viewer.clock.currentTime = Cesium.JulianDate.fromIso8601("2026-05-15T11:30:00Z");
+
+    // Disable default map drag
+    const ctrl = viewer.scene.screenSpaceCameraController;
+    ctrl.enableRotate = false;
+    ctrl.enableTranslate = false;
+    ctrl.enableZoom = false;
+    ctrl.enableTilt = false;
+
     async function loadCity() {
-      tileset = await Cesium.createGooglePhotorealistic3DTileset();
+      const tileset = await Cesium.createGooglePhotorealistic3DTileset();
+      // Lower = sharper building textures & details (default is 16)
+      tileset.maximumScreenSpaceError = 4;
+      tileset.shadows = Cesium.ShadowMode.ENABLED;
       viewer.scene.primitives.add(tileset);
+
+      // Auto-snap player onto street once 3D tiles finish loading
+      setTimeout(landOnStreet, 2500);
     }
     loadCity();
 
-    // Player State (Connaught Place, New Delhi street level ~218m elevation)
+    // Player State (Connaught Place, New Delhi)
     let playerLon = 77.2195;
     let playerLat = 28.6328;
     let playerHeight = 222.0;
-    let heading = 0.0; // radians
+    let heading = 0.0;
     let pitch = -0.15;
+    let isMoving = false;
 
-    // 3D Character Model (Box-built FF Survivor)
+    // Animated 3D Human Character (glTF Model)
     const playerEntity = viewer.entities.add({
       position: new Cesium.CallbackProperty(() => {
-        return Cesium.Cartesian3.fromDegrees(playerLon, playerLat, playerHeight + 1.0);
+        return Cesium.Cartesian3.fromDegrees(playerLon, playerLat, playerHeight);
       }, false),
       orientation: new Cesium.CallbackProperty(() => {
-        const pos = Cesium.Cartesian3.fromDegrees(playerLon, playerLat, playerHeight + 1.0);
-        return Cesium.Transforms.headingPitchRollQuaternion(pos, new Cesium.HeadingPitchRoll(heading, 0, 0));
+        const pos = Cesium.Cartesian3.fromDegrees(playerLon, playerLat, playerHeight);
+        // Offset heading by -90 deg so character faces forward
+        return Cesium.Transforms.headingPitchRollQuaternion(
+          pos,
+          new Cesium.HeadingPitchRoll(heading - Math.PI / 2, 0, 0)
+        );
       }, false),
-      box: {
-        dimensions: new Cesium.Cartesian3(0.8, 0.5, 1.8),
-        material: Cesium.Color.DODGERBLUE,
-        outline: true,
-        outlineColor: Cesium.Color.WHITE
+      model: {
+        uri: "https://raw.githubusercontent.com/CesiumGS/cesium/main/Apps/SampleData/models/CesiumMan/Cesium_Man.glb",
+        scale: 1.15,
+        minimumPixelSize: 48,
+        shadows: Cesium.ShadowMode.ENABLED,
+        runAnimations: new Cesium.CallbackProperty(() => isMoving, false)
       }
     });
 
-    // Snap player directly onto the 3D street/roof surface below them
     function landOnStreet() {
-      const pos = Cesium.Cartesian3.fromDegrees(playerLon, playerLat, playerHeight + 50);
+      const pos = Cesium.Cartesian3.fromDegrees(playerLon, playerLat, playerHeight + 60);
       const clamped = viewer.scene.clampToHeight(pos, [playerEntity]);
       if (clamped) {
-        const carto = Cesium.Cartographic.fromCartesian(clamped);
-        playerHeight = carto.height;
+        playerHeight = Cesium.Cartographic.fromCartesian(clamped).height;
       }
     }
 
-    // Spawn 10 Red Enemy Targets around the city block
+    // Spawn 10 Glowing Enemy Targets
     let enemies = [];
     let kills = 0;
     function spawnEnemy() {
-      const eLon = playerLon + (Math.random() - 0.5) * 0.003;
-      const eLat = playerLat + (Math.random() - 0.5) * 0.003;
+      const eLon = playerLon + (Math.random() - 0.5) * 0.0025;
+      const eLat = playerLat + (Math.random() - 0.5) * 0.0025;
       const enemy = viewer.entities.add({
         position: Cesium.Cartesian3.fromDegrees(eLon, eLat, playerHeight + 1.2),
-        box: {
-          dimensions: new Cesium.Cartesian3(1.2, 1.2, 2.4),
-          material: Cesium.Color.RED,
+        cylinder: {
+          length: 2.2,
+          topRadius: 0.6,
+          bottomRadius: 0.6,
+          material: Cesium.Color.RED.withAlpha(0.85),
           outline: true,
           outlineColor: Cesium.Color.YELLOW
         }
@@ -156,7 +182,7 @@
     }
     for (let i = 0; i < 10; i++) spawnEnemy();
 
-    // Movement Controls (Hold W/A/S/D)
+    // Controls
     const keys = { w: false, a: false, s: false, d: false };
     document.addEventListener("keydown", (e) => {
       const k = e.key.toLowerCase();
@@ -176,7 +202,6 @@
       btn.addEventListener("pointerleave", () => keys[key] = false);
     });
 
-    // Drag Screen to Aim / Turn Player
     let dragging = false, lastX = 0, lastY = 0;
     const canvas = viewer.scene.canvas;
     canvas.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
@@ -188,21 +213,25 @@
       lastX = e.clientX; lastY = e.clientY;
     });
 
-    // Shooting Mechanic
+    // Glowing Laser Bullet Tracer
     function shoot() {
-      const start = Cesium.Cartesian3.fromDegrees(playerLon, playerLat, playerHeight + 1.5);
-      const dirX = Math.sin(heading);
-      const dirY = Math.cos(heading);
-      const endLon = playerLon + dirX * 0.0015;
-      const endLat = playerLat + dirY * 0.0015;
-      const end = Cesium.Cartesian3.fromDegrees(endLon, endLat, playerHeight + 1.5 + pitch * 40);
+      const start = Cesium.Cartesian3.fromDegrees(playerLon, playerLat, playerHeight + 1.4);
+      const endLon = playerLon + Math.sin(heading) * 0.0015;
+      const endLat = playerLat + Math.cos(heading) * 0.0015;
+      const end = Cesium.Cartesian3.fromDegrees(endLon, endLat, playerHeight + 1.4 + pitch * 40);
 
       const tracer = viewer.entities.add({
-        polyline: { positions: [start, end], width: 5, material: Cesium.Color.YELLOW }
+        polyline: {
+          positions: [start, end],
+          width: 8,
+          material: new Cesium.PolylineGlowMaterialProperty({
+            glowPower: 0.35,
+            color: Cesium.Color.GOLD
+          })
+        }
       });
       setTimeout(() => viewer.entities.remove(tracer), 140);
 
-      // Hit Detection against Red Enemies
       for (let i = enemies.length - 1; i >= 0; i--) {
         const en = enemies[i];
         const dx = en.lon - playerLon;
@@ -222,20 +251,21 @@
       }
     }
 
-    // Smooth 60 FPS Game Loop
+    // Main Game Loop
     viewer.clock.onTick.addEventListener(() => {
-      const moveSpeed = 0.0000045; // Street running speed
+      const moveSpeed = 0.0000045;
       let forward = 0, strafe = 0;
       if (keys.w) forward += 1;
       if (keys.s) forward -= 1;
       if (keys.d) strafe += 1;
       if (keys.a) strafe -= 1;
 
-      if (forward !== 0 || strafe !== 0) {
+      isMoving = (forward !== 0 || strafe !== 0);
+
+      if (isMoving) {
         playerLon += (Math.sin(heading) * forward + Math.cos(heading) * strafe) * moveSpeed;
         playerLat += (Math.cos(heading) * forward - Math.sin(heading) * strafe) * moveSpeed;
 
-        // Auto-adjust height to street/terrain surface while running
         const samplePos = Cesium.Cartesian3.fromDegrees(playerLon, playerLat, playerHeight + 25);
         const clamped = viewer.scene.clampToHeight(samplePos, [playerEntity]);
         if (clamped) {
@@ -243,11 +273,10 @@
         }
       }
 
-      // Third-Person Over-the-Shoulder Camera
-      const playerPos = Cesium.Cartesian3.fromDegrees(playerLon, playerLat, playerHeight + 1.8);
+      const playerPos = Cesium.Cartesian3.fromDegrees(playerLon, playerLat, playerHeight + 1.6);
       viewer.camera.lookAt(
         playerPos,
-        new Cesium.HeadingPitchRange(heading, pitch, 7.5) // 7.5 meters behind character
+        new Cesium.HeadingPitchRange(heading, pitch, 6.0)
       );
     });
   </script>
