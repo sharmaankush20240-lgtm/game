@@ -67,12 +67,15 @@
   <button id="fireBtn" onclick="shoot()">FIRE</button>
 
   <script>
-    // 1. PASTE YOUR CESIUM ION TOKEN INSIDE THE QUOTES BELOW:
-    Cesium.Ion.defaultAccessToken = "YOUR_CESIUM_ION_TOKEN_HERE";
+    // =========================================================================
+    // 🚨👇👉 🔑 PASTE YOUR TOKEN BETWEEN THE QUOTES BELOW 🔑 👈👇🚨
+    Cesium.Ion.defaultAccessToken = "	assets:read, geocode";
+    // 🚨👆👉 🔑 KEEP THE DOUBLE QUOTES "" AROUND IT 🔑 👈👆🚨
+    // =========================================================================
 
     const statusEl = document.getElementById("status");
 
-    // 2. Initialize Viewer WITH Earth Globe enabled
+    // Initialize Viewer WITH Earth Globe enabled
     const viewer = new Cesium.Viewer("cesiumContainer", {
       animation: false,
       timeline: false,
@@ -83,12 +86,12 @@
       navigationHelpButton: false
     });
 
-    // 3. Load Google Photorealistic 3D Tiles
+    // Load Google Photorealistic 3D Tiles
     async function loadCity() {
       try {
         const tileset = await Cesium.createGooglePhotorealistic3DTileset();
         viewer.scene.primitives.add(tileset);
-        viewer.scene.globe.show = false; // Hide flat globe once 3D buildings load
+        viewer.scene.globe.show = false;
         statusEl.innerText = "3D Buildings Loaded! Drag to look • WASD to move";
       } catch (e) {
         statusEl.innerHTML = "<span style='color:#ff6b6b'>3D Tiles Error:</span> Check your token in code or add Google 3D Tiles in Cesium Asset Depot.";
@@ -97,7 +100,7 @@
     }
     loadCity();
 
-    // 4. Fly to Connaught Place, New Delhi
+    // Fly to Connaught Place, New Delhi
     viewer.camera.setView({
       destination: Cesium.Cartesian3.fromDegrees(77.2195, 28.6328, 350),
       orientation: {
@@ -107,7 +110,7 @@
       }
     });
 
-    // 5. Movement Function (40 meters per press so movement is clearly visible)
+    // Movement Function
     function move(dir) {
       const step = 40;
       if (dir === "forward") viewer.camera.moveForward(step);
@@ -125,7 +128,7 @@
       if (e.code === "Space") shoot();
     });
 
-    // 6. Shooting Tracer
+    // Shooting Tracer
     function shoot() {
       const start = viewer.camera.positionWC.clone();
       const direction = viewer.camera.directionWC.clone();
